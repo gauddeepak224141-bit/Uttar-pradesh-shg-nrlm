@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Samuh Sakhi App</title>
+
+<style>
+body{
+ margin:0;
+ font-family:Arial;
+ background:#f2f6ff;
+}
+
+.page{display:none;padding:10px}
+.show{display:block}
+
+.title{
+ text-align:center;
+ background:#1565c0;
+ color:white;
+ padding:10px;
+ border-radius:10px;
+ font-size:18px;
+ margin-bottom:10px;
+}
+
+button{
+ width:100%;
+ padding:12px;
+ margin:5px 0;
+ border:none;
+ border-radius:8px;
+ background:#1976d2;
+ color:white;
+ font-size:15px;
+}
+
+input{
+ width:100%;
+ padding:10px;
+ margin:5px 0;
+ border-radius:6px;
+ border:1px solid #ccc;
+}
+
+.card{
+ background:white;
+ padding:10px;
+ border-radius:10px;
+ margin:6px 0;
+ box-shadow:0 0 5px #bbb;
+}
+
+.gallery img{
+ width:100%;
+ border-radius:10px;
+ margin:5px 0;
+}
+
+.info{
+ border:3px solid green;
+ background:#f1fff1;
+ padding:10px;
+ border-radius:10px;
+ color:#0b5d0b;
+ font-weight:bold;
+}
+
+.aboutbox{
+ border:3px solid orange;
+ background:#fff5e0;
+ padding:10px;
+ border-radius:10px;
+ color:#e65100;
+ font-weight:bold;
+}
+
+.small{width:auto;padding:6px 10px;font-size:12px}
+.photo{width:90px;margin:5px}
+.row{display:flex;gap:5px;flex-wrap:wrap}
+</style>
+</head>
+
+<body>
+
+<!-- HOME -->
+<div id="home" class="page show">
+<div class="title">🏠 Home</div>
+
+<div class="gallery">
+<img src="https://picsum.photos/400/200?1">
+<img src="https://picsum.photos/400/200?2">
+<img src="https://picsum.photos/400/200?3">
+</div>
+
+<div class="info">
+🌿 महिला समूह सशक्तिकरण<br>
+💰 बचत और बैंक सुविधा<br>
+📋 डिजिटल सदस्य रिकॉर्ड<br>
+📸 फोटो सहित सुरक्षित जानकारी<br>
+🚀 गाँव विकास की स्मार्ट पहल
+</div>
+
+<button onclick="openAdd()">➕ Add Member</button>
+<button onclick="openSHG()">📋 SHG Page</button>
+<button onclick="openAbout()">ℹ About</button>
+</div>
+
+<!-- ADD -->
+<div id="add" class="page">
+<div class="title">➕ Add Member</div>
+
+<input id="shg" placeholder="SHG Name">
+<input id="gram" placeholder="Gram Sangathan">
+<input id="memberName" placeholder="Member Name">
+<input id="husband" placeholder="Husband Name">
+<input id="dob" placeholder="DOB">
+<input id="mobile" placeholder="Mobile">
+<input id="aadhaarNo" placeholder="Aadhaar No">
+<input id="bankNo" placeholder="Bank A/C No">
+<input id="village" placeholder="Village">
+<input id="pin" placeholder="Pin Code">
+
+<label>Member Photo</label>
+<input type="file" id="photo" accept="image/*">
+
+<label>Aadhaar Photo</label>
+<input type="file" id="aadhaarPhoto" accept="image/*">
+
+<label>Bank Photo</label>
+<input type="file" id="bankPhoto" accept="image/*">
+
+<button onclick="saveMember()">Save</button>
+<button onclick="goHome()">Back</button>
+</div>
+
+<!-- SHG -->
+<div id="shgPage" class="page">
+<div class="title">📋 SHG Groups</div>
+<div id="shgList"></div>
+<button onclick="goHome()">Back</button>
+</div>
+
+<!-- MEMBERS -->
+<div id="members" class="page">
+<div class="title" id="memberTitle"></div>
+<div id="memberList"></div>
+<button onclick="openSHG()">Back</button>
+</div>
+
+<!-- VIEW -->
+<div id="view" class="page"></div>
+
+<!-- ABOUT -->
+<div id="about" class="page">
+<div class="title">ℹ About</div>
+
+<div class="gallery">
+<img src="https://picsum.photos/400/200?4">
+<img src="https://picsum.photos/400/200?5">
+</div>
+
+<div class="aboutbox">
+⭐ महिला समूह प्रबंधन ऐप<br>
+⭐ डिजिटल रिकॉर्ड सुरक्षित<br>
+⭐ फोटो आधारित पहचान<br>
+⭐ एडिट और डिलीट सुविधा<br>
+⭐ SHG अनुसार ग्रुपिंग<br>
+⭐ मोबाइल फ्रेंडली डिजाइन<br>
+⭐ आत्मनिर्भर भारत की ओर कदम
+</div>
+
+<button onclick="goHome()">Back</button>
+</div>
+
+<script>
+
+function show(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("show"))
+document.getElementById(id).classList.add("show")
+}
+
+function goHome(){show("home")}
+function openAdd(){show("add")}
+function openAbout(){show("about")}
+
+function getMembers(){
+return JSON.parse(localStorage.getItem("members")||"[]")
+}
+function setMembers(d){
+localStorage.setItem("members",JSON.stringify(d))
+}
+
+function readFile(f){
+return new Promise(r=>{
+if(!f) return r("")
+let reader=new FileReader()
+reader.onload=e=>r(e.target.result)
+reader.readAsDataURL(f)
+})
+}
+
+/* SAVE */
+async function saveMember(){
+
+let name = memberName.value.trim()
+if(!name){alert("Name jaruri hai");return}
+
+let data=getMembers()
+
+let m={
+shg:shg.value,
+gram:gram.value,
+name:name,
+husband:husband.value,
+dob:dob.value,
+mobile:mobile.value,
+aadhaarNo:aadhaarNo.value,
+bankNo:bankNo.value,
+village:village.value,
+pin:pin.value,
+photo:await readFile(photo.files[0]),
+aadhaarPhoto:await readFile(aadhaarPhoto.files[0]),
+bankPhoto:await readFile(bankPhoto.files[0])
+}
+
+data.push(m)
+setMembers(data)
+
+alert("Save ho gaya")
+
+document.querySelectorAll("#add input").forEach(i=>i.value="")
+
+openSHG()
+}
+
+/* SHG PAGE */
+function openSHG(){
+show("shgPage")
+let data=getMembers()
+let groups=[...new Set(data.map(x=>x.shg))]
+shgList.innerHTML=""
+groups.forEach(g=>{
+let div=document.createElement("div")
+div.className="card"
+div.innerHTML=`<b>${g}</b>`
+div.onclick=()=>openMembers(g)
+shgList.appendChild(div)
+})
+}
+
+/* MEMBERS */
+function openMembers(g){
+show("members")
+memberTitle.innerText=g
+
+let data=getMembers().filter(x=>x.shg==g)
+
+memberList.innerHTML=""
+
+data.forEach((m,i)=>{
+let d=document.createElement("div")
+d.className="card"
+d.innerHTML=`
+${i+1}. ${m.name}
+<div class="row">
+<button class="small" onclick="viewMember('${g}',${i})">View</button>
+<button class="small" onclick="deleteMember('${g}',${i})">Delete</button>
+</div>
+`
+memberList.appendChild(d)
+})
+}
+
+/* VIEW */
+function viewMember(g,i){
+let m=getMembers().filter(x=>x.shg==g)[i]
+
+show("view")
+
+view.innerHTML=`
+<div class="card">
+<b>Name:</b> ${m.name}<br>
+<b>Husband:</b> ${m.husband}<br>
+<b>DOB:</b> ${m.dob}<br>
+<b>Mobile:</b> ${m.mobile}<br>
+<b>Aadhaar:</b> ${m.aadhaarNo}<br>
+<b>Bank:</b> ${m.bankNo}<br>
+<b>Village:</b> ${m.village}<br>
+<br>
+<img src="${m.photo}" class="photo">
+<img src="${m.aadhaarPhoto}" class="photo">
+<img src="${m.bankPhoto}" class="photo">
+<button onclick="openMembers('${g}')">Back</button>
+</div>
+`
+}
+
+/* DELETE */
+function deleteMember(g,i){
+let data=getMembers()
+let index=data.findIndex(x=>x.shg==g && data.filter(y=>y.shg==g).indexOf(x)==i)
+data.splice(index,1)
+setMembers(data)
+openMembers(g)
+}
+
+</script>
+
+</body>
+</html>
